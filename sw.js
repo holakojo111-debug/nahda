@@ -1,7 +1,7 @@
 /* مطعم النهضة — خدمة العمل بدون إنترنت */
 "use strict";
 
-const CACHE = "nahda-v2.0.1";
+const CACHE = "nahda-v2.0.2";
 const ASSETS = [
   "./",
   "./index.html",

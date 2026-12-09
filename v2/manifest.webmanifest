@@ -1,0 +1,17 @@
+{
+  "name": "مطعم النهضة — الإدارة",
+  "short_name": "النهضة",
+  "description": "نظام إدارة مطعم النهضة: مبيعات، مصاريف، عمال، دفعات، تقارير",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f2f5f8",
+  "theme_color": "#0e7c66",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

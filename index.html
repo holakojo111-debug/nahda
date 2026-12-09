@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e7c66">
+<meta name="description" content="نظام إدارة مطعم النهضة — مبيعات، مصاريف، عمال، دفعات، تقارير">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>مطعم النهضة — الإدارة</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <img src="icons/icon.svg" alt="" width="34" height="34">
+    <div>
+      <strong id="brandName">مطعم النهضة</strong>
+      <span>نظام الإدارة</span>
+    </div>
+  </div>
+  <button id="installBtn" class="btn ghost sm" hidden>⬇ تثبيت التطبيق</button>
+</header>
+
+<nav id="nav" aria-label="التنقل">
+  <button data-t="today" class="on">
+    <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+    <span>اليوم</span>
+  </button>
+  <button data-t="daily">
+    <svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4"/></svg>
+    <span>الكشف اليومي</span>
+  </button>
+  <button data-t="reports">
+    <svg viewBox="0 0 24 24"><path d="M4 20v-6M10 20V6M16 20v-9M2 20h20"/></svg>
+    <span>التقارير</span>
+  </button>
+  <button data-t="workers">
+    <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5M16 5a3.2 3.2 0 0 1 0 6.4M18 15.2c2 .7 3.2 2.3 3.5 4.8"/></svg>
+    <span>العمال</span>
+  </button>
+  <button data-t="payments">
+    <svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10.5h19M6 15.5h4"/></svg>
+    <span>الدفعات</span>
+  </button>
+  <button data-t="expenses">
+    <svg viewBox="0 0 24 24"><path d="M4 8h16l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.6H7a1.8 1.8 0 0 1-1.8-1.6zM8 8V6a4 4 0 0 1 8 0v2"/></svg>
+    <span>المصاريف</span>
+  </button>
+  <button data-t="settings">
+    <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 12h2M10 12h10M4 17h10M18 17h2"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="17" r="2"/></svg>
+    <span>الإعدادات</span>
+  </button>
+</nav>
+
+<main id="main">
+
+  <!-- ============ اليوم ============ -->
+  <section id="t-today">
+    <div class="row between wrap">
+      <h2 class="sec-title">إدخال اليوم</h2>
+      <input type="date" id="tDate" class="w-auto">
+    </div>
+    <div class="kpis" id="todayKpis"></div>
+    <form class="card" id="entryForm">
+      <h3>مبيعات مباشرة</h3>
+      <div class="grid g3" id="directFields"></div>
+      <h3 style="margin-top:16px">تطبيقات التوصيل</h3>
+      <div class="grid g3" id="appFields"></div>
+      <div class="row between wrap" style="margin-top:16px">
+        <div class="subtotal">إجمالي الوارد: <strong id="entryTotal">0</strong></div>
+        <div class="row">
+          <button type="button" class="btn ghost" id="btnClear">تفريغ</button>
+          <button type="submit" class="btn">حفظ</button>
+        </div>
+      </div>
+    </form>
+    <div class="card">
+      <h3>آخر 7 أيام</h3>
+      <div id="weekBox"></div>
+    </div>
+  </section>
+
+  <!-- ============ الكشف اليومي ============ -->
+  <section id="t-daily" hidden>
+    <div class="row between wrap">
+      <h2 class="sec-title">الكشف اليومي</h2>
+      <div class="row">
+        <input type="date" id="sDate" class="w-auto">
+        <button class="btn" id="btnPrintDaily">🖨 طباعة</button>
+      </div>
+    </div>
+    <div class="card" id="dailyBox"></div>
+  </section>
+
+  <!-- ============ التقارير ============ -->
+  <section id="t-reports" hidden>
+    <div class="row between wrap">
+      <h2 class="sec-title">التقارير والمقارنات</h2>
+      <div class="row">
+        <input type="month" id="rMonth" class="w-auto">
+        <button class="btn" id="btnPrintReport">🖨 طباعة</button>
+      </div>
+    </div>
+    <div class="kpis" id="reportKpis"></div>
+    <div class="card">
+      <h3>مقارنة الشهر مع الشهر السابق</h3>
+      <div id="compareBox"></div>
+    </div>
+    <div class="card">
+      <h3>مبيعات القنوات خلال الشهر</h3>
+      <canvas id="chChannels" height="240"></canvas>
+    </div>
+    <div class="card">
+      <h3>حركة الوارد اليومية</h3>
+      <canvas id="chDaily" height="240"></canvas>
+    </div>
+    <div class="card">
+      <h3>آخر 6 أشهر</h3>
+      <div id="monthsBox"></div>
+    </div>
+  </section>
+
+  <!-- ============ العمال ============ -->
+  <section id="t-workers" hidden>
+    <div class="row between wrap">
+      <h2 class="sec-title">العمال</h2>
+      <button class="btn" id="btnAddWorker">+ عامل جديد</button>
+    </div>
+    <div class="card" id="workersBox"></div>
+  </section>
+
+  <!-- ============ الدفعات ============ -->
+  <section id="t-payments" hidden>
+    <div class="row between wrap">
+      <h2 class="sec-title">الدفعات (سحبيات الرواتب)</h2>
+      <button class="btn" id="btnAddPayment">+ دفعة جديدة</button>
+    </div>
+    <div class="card">
+      <div class="row wrap">
+        <select id="pMonth" class="w-auto"></select>
+        <select id="pWorker" class="w-auto"></select>
+        <button class="btn ghost sm" id="btnPrintPayments">🖨 طباعة</button>
+      </div>
+      <div id="paymentsBox" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- ============ المصاريف ============ -->
+  <section id="t-expenses" hidden>
+    <div class="row between wrap">
+      <h2 class="sec-title">المصاريف</h2>
+      <button class="btn" id="btnAddExpense">+ مصروف جديد</button>
+    </div>
+    <div class="card">
+      <div class="row wrap">
+        <select id="xMonth" class="w-auto"></select>
+        <select id="xCat" class="w-auto"></select>
+        <button class="btn ghost sm" id="btnPrintExpenses">🖨 طباعة</button>
+      </div>
+      <div id="expensesBox" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- ============ الإعدادات ============ -->
+  <section id="t-settings" hidden>
+    <h2 class="sec-title">الإعدادات</h2>
+    <div class="card">
+      <h3>اسم المطعم</h3>
+      <div class="row">
+        <input type="text" id="setName" style="max-width:280px">
+        <button class="btn" id="btnSaveName">حفظ</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>النسخ الاحتياطي</h3>
+      <div class="row wrap">
+        <button class="btn ghost" id="btnBackup">⬇ تنزيل نسخة</button>
+        <label class="btn ghost" for="restoreFile">⬆ استعادة نسخة</label>
+        <input type="file" id="restoreFile" accept=".json" hidden>
+      </div>
+      <p class="hint">انزّل نسخة بشكل دوري — البيانات محفوظة في هذا الجهاز/المتصفح، والنسخة هي طريقتك للانتقال بين الأجهزة أو الأمان عند فقدان الجهاز.</p>
+    </div>
+    <div class="card">
+      <h3>تثبيت كتطبيق</h3>
+      <p class="hint">على الجوال: افتح قائمة المتصفح واختر «إضافة إلى الشاشة الرئيسية»، أو استخدم الزر أعلى الشاشة إذا ظهر. على الكمبيوتر: أيقونة التثبيت في شريط العنوان.</p>
+    </div>
+    <div class="card danger-zone">
+      <h3>منطقة الخطر</h3>
+      <button class="btn danger" id="btnReset">حذف جميع البيانات</button>
+    </div>
+    <p class="hint center">مطعم النهضة — الإصدار 2.0</p>
+  </section>
+
+</main>
+
+<!-- نموذج منبثق عام -->
+<div class="overlay" id="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+    <div class="row end" style="margin-top:16px">
+      <button class="btn ghost" id="modalCancel">إلغاء</button>
+      <button class="btn" id="modalOk">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+<div id="printArea"></div>
+
+<script src="js/store.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

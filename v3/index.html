@@ -206,7 +206,7 @@ const SESSION_KEY = 'nahda-auth';
 
 function defaultState(){
   return {
-    auth: { user: 'nahda', pass: '1234' },
+    auth: { user: 'نهضة', pass: '1234' },
     taxRate: 15,
     supplier: 'شمروز',
     months: {},
@@ -222,7 +222,8 @@ if(!state){
   try { old = JSON.parse(localStorage.getItem(OLD_KEY)); } catch(e){ old = null; }
   state = old ? Object.assign(defaultState(), old) : defaultState();
 }
-if(!state.auth) state.auth = { user:'nahda', pass:'1234' };
+if(!state.auth) state.auth = { user:'نهضة', pass:'1234' };
+if(state.auth.user === 'nahda') state.auth.user = 'نهضة';
 if(state.auth.pass === 'nahda123') state.auth.pass = '1234';
 if(!state.sections) state.sections = [];
 if(!state.sectionItems) state.sectionItems = {};

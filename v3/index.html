@@ -52,7 +52,10 @@
   .login-card{background:#fff;border-radius:14px;padding:28px 22px;width:100%;max-width:360px;text-align:center;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
   .login-card h1{margin:0;font-size:1.3rem;color:var(--green-dark)}
   .login-card p{margin:0 0 8px;color:var(--muted);font-size:.9rem}
-  #loginErr{color:var(--danger);font-size:.85rem;min-height:1.2em}
+  .login-card input{width:100%}
+  .pass-wrap{position:relative}
+  .pass-wrap input{padding-left:42px}
+  .eye{position:absolute;left:6px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:1.15rem;cursor:pointer;padding:4px}
   #printArea{display:none}
   @media print{
     body *{visibility:hidden}
@@ -76,7 +79,10 @@
     <h1>🍽️ مطعم النهضة</h1>
     <p>فواتير شمروز — الدخول للمسؤولين فقط</p>
     <input id="loginUser" placeholder="اسم المستخدم" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
-    <input id="loginPass" type="password" placeholder="كلمة السر" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <div class="pass-wrap">
+      <input id="loginPass" type="password" placeholder="كلمة السر" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <button type="button" id="togglePass" class="eye" title="إظهار كلمة السر">👁️</button>
+    </div>
     <button id="loginBtn" class="btn full">دخول</button>
     <div id="loginErr"></div>
   </div>
@@ -267,10 +273,15 @@ function applyAuth(){
   $('#app').classList.toggle('hidden', !isAuthed());
   if(isAuthed()) render();
 }
+function latinDigits(s){
+  return String(s)
+    .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0));
+}
 function tryLogin(){
-  const u = $('#loginUser').value.trim().toLowerCase();
-  const p = $('#loginPass').value.trim();
-  if(u === String(state.auth.user).trim().toLowerCase() && p === String(state.auth.pass).trim()){
+  const u = latinDigits($('#loginUser').value.trim().toLowerCase());
+  const p = latinDigits($('#loginPass').value.trim());
+  if(u === latinDigits(String(state.auth.user).trim().toLowerCase()) && p === latinDigits(String(state.auth.pass).trim())){
     sessionStorage.setItem(SESSION_KEY,'1');
     $('#loginErr').textContent = '';
     $('#loginUser').value = ''; $('#loginPass').value = '';
@@ -279,6 +290,12 @@ function tryLogin(){
     $('#loginErr').textContent = 'اسم المستخدم أو كلمة السر غلط، حاول مرة ثانية.';
   }
 }
+$('#togglePass').addEventListener('click', () => {
+  const inp = $('#loginPass');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  $('#togglePass').textContent = show ? '🙈' : '👁️';
+});
 $('#loginBtn').addEventListener('click', tryLogin);
 $('#loginPass').addEventListener('keydown', e => { if(e.key === 'Enter') tryLogin(); });
 $('#loginUser').addEventListener('keydown', e => { if(e.key === 'Enter') $('#loginPass').focus(); });

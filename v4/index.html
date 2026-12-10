@@ -48,7 +48,6 @@
   .section-card h3{margin:0;font-size:.98rem;color:var(--green-dark)}
   .chk-list{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px;background:#fff;border:1px dashed var(--line);border-radius:8px;margin-top:8px}
   .chk-list label{display:flex;align-items:center;gap:5px;font-size:.88rem;cursor:pointer}
-  #loginOverlay{position:fixed;inset:0;background:linear-gradient(160deg,#0a5c3c,#0e7a4f);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
   .login-card{background:#fff;border-radius:14px;padding:28px 22px;width:100%;max-width:360px;text-align:center;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
   .login-card h1{margin:0;font-size:1.3rem;color:var(--green-dark)}
   .login-card p{margin:0 0 8px;color:var(--muted);font-size:.9rem}
@@ -74,28 +73,13 @@
 </head>
 <body>
 
-<div id="loginOverlay">
-  <div class="login-card">
-    <h1>🍽️ مطعم النهضة</h1>
-    <p>فواتير شمروز — الدخول للمسؤولين فقط</p>
-    <input id="loginUser" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="اسم المستخدم (أرقام)" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
-    <div class="pass-wrap">
-      <input id="loginPass" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="كلمة السر (أرقام)" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
-      <button type="button" id="togglePass" class="eye" title="إظهار كلمة السر">👁️</button>
-    </div>
-    <button id="loginBtn" class="btn full">دخول</button>
-    <div id="loginErr"></div>
-    <div style="font-size:.72rem;color:#999">الإصدار 6 · الدخول بالأرقام فقط</div>
-  </div>
-</div>
-
-<div id="app" class="hidden">
+<div id="app">
+<div style="text-align:center;font-size:.72rem;color:#999;padding:6px 0 0">الإصدار 8</div>
 <header class="topbar">
   <div>
     <h1>🍽️ مطعم النهضة</h1>
     <p>فواتير شمروز — نظام التجميع الشهري</p>
   </div>
-  <button class="btn ghost" id="logoutBtn">خروج ⏻</button>
 </header>
 <main>
 
@@ -186,20 +170,6 @@
     <div class="history"><ul id="historyList"></ul></div>
   </section>
 
-  <section class="card">
-    <h2>⚙️ اسم المستخدم وكلمة السر</h2>
-    <div class="row">
-      <label class="field">اسم المستخدم
-        <input type="text" id="setUser" inputmode="numeric" pattern="[0-9]*" style="min-width:140px">
-      </label>
-      <label class="field">كلمة السر
-        <input type="text" id="setPass" inputmode="numeric" pattern="[0-9]*" style="min-width:140px">
-      </label>
-      <button class="btn" id="saveAuth">حفظ</button>
-    </div>
-    <p class="muted">غيّرها من هنا أي وقت. القفل يمنع العوادي من فتح التطبيق، بس مو حماية عسكرية.</p>
-  </section>
-
 </main>
 </div>
 <div id="printArea"></div>
@@ -209,11 +179,9 @@
 const $ = s => document.querySelector(s);
 const LS_KEY = 'nahda-invoices-v2';
 const OLD_KEY = 'nahda-invoices-v1';
-const SESSION_KEY = 'nahda-auth';
 
 function defaultState(){
   return {
-    auth: { user: '12345', pass: '1234' },
     taxRate: 15,
     supplier: 'شمروز',
     months: {},
@@ -229,10 +197,6 @@ if(!state){
   try { old = JSON.parse(localStorage.getItem(OLD_KEY)); } catch(e){ old = null; }
   state = old ? Object.assign(defaultState(), old) : defaultState();
 }
-if(!state.auth) state.auth = { user:'12345', pass:'1234' };
-if(state.auth.user === 'nahda') state.auth.user = 'نهضة';
-if(state.auth.user === 'نهضة') state.auth.user = '12345';
-if(state.auth.pass === 'nahda123') state.auth.pass = '1234';
 if(!state.sections) state.sections = [];
 if(!state.sectionItems) state.sectionItems = {};
 if(!state.knownItems) state.knownItems = [];
@@ -267,52 +231,6 @@ function rememberItem(name){
   const n = normName(name);
   if(n && !isKnown(name)) state.knownItems.push(String(name).trim());
 }
-
-/* ================= الدخول ================= */
-const isAuthed = () => sessionStorage.getItem(SESSION_KEY) === '1';
-function applyAuth(){
-  $('#loginOverlay').classList.toggle('hidden', isAuthed());
-  $('#app').classList.toggle('hidden', !isAuthed());
-  if(isAuthed()) render();
-}
-function latinDigits(s){
-  return String(s)
-    .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
-    .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0));
-}
-function tryLogin(){
-  const u = latinDigits($('#loginUser').value.trim().toLowerCase());
-  const p = latinDigits($('#loginPass').value.trim());
-  if(u === latinDigits(String(state.auth.user).trim().toLowerCase()) && p === latinDigits(String(state.auth.pass).trim())){
-    sessionStorage.setItem(SESSION_KEY,'1');
-    $('#loginErr').textContent = '';
-    $('#loginUser').value = ''; $('#loginPass').value = '';
-    applyAuth();
-  } else {
-    $('#loginErr').textContent = 'اسم المستخدم أو كلمة السر غلط، حاول مرة ثانية.';
-  }
-}
-$('#togglePass').addEventListener('click', () => {
-  const inp = $('#loginPass');
-  const show = inp.type === 'password';
-  inp.type = show ? 'text' : 'password';
-  $('#togglePass').textContent = show ? '🙈' : '👁️';
-});
-$('#loginBtn').addEventListener('click', tryLogin);
-$('#loginPass').addEventListener('keydown', e => { if(e.key === 'Enter') tryLogin(); });
-$('#loginUser').addEventListener('keydown', e => { if(e.key === 'Enter') $('#loginPass').focus(); });
-$('#logoutBtn').addEventListener('click', () => {
-  sessionStorage.removeItem(SESSION_KEY);
-  applyAuth();
-});
-$('#saveAuth').addEventListener('click', () => {
-  const u = $('#setUser').value.trim();
-  const p = $('#setPass').value.trim();
-  if(!u || !p){ alert('اكتب اسم مستخدم وكلمة سر غير فاضيين.'); return; }
-  state.auth = { user: u, pass: p };
-  save();
-  alert('✅ تم حفظ بيانات الدخول الجديدة.');
-});
 
 /* ================= OCR ================= */
 const SKIP_RE = /(مجموع|إجمالي|اجمالي|الاجمالي|الإجمالي|ضريبة|خصم|فاتورة|رقم|التاريخ|تاريخ|الصافي|شكرا|thank|total|sub\s*total|tax|vat|invoice|date|cash|change)/i;
@@ -675,10 +593,8 @@ $('#taxRate').addEventListener('input', e => {
   save(); render();
 });
 
-$('#setUser').value = state.auth.user;
-$('#setPass').value = state.auth.pass;
 save();
-applyAuth();
+render();
 </script>
 </body>
 </html>

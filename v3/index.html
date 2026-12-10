@@ -77,15 +77,15 @@
 <div id="loginOverlay">
   <div class="login-card">
     <h1>🍽️ مطعم النهضة</h1>
-    <p>فواتير شمروز — الدخول للمسؤولين فقط</p>
-    <input id="loginUser" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="اسم المستخدم (أرقام)" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <p>فواتير شمروز — الدخول بالإيميل</p>
+    <input id="loginUser" type="email" inputmode="email" placeholder="الإيميل" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
     <div class="pass-wrap">
       <input id="loginPass" type="password" inputmode="numeric" pattern="[0-9]*" placeholder="كلمة السر (أرقام)" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
       <button type="button" id="togglePass" class="eye" title="إظهار كلمة السر">👁️</button>
     </div>
     <button id="loginBtn" class="btn full">دخول</button>
     <div id="loginErr"></div>
-    <div style="font-size:.72rem;color:#999">الإصدار 6 · الدخول بالأرقام فقط</div>
+    <div style="font-size:.72rem;color:#999">الإصدار 7 · الدخول بالإيميل</div>
   </div>
 </div>
 
@@ -189,8 +189,8 @@
   <section class="card">
     <h2>⚙️ اسم المستخدم وكلمة السر</h2>
     <div class="row">
-      <label class="field">اسم المستخدم
-        <input type="text" id="setUser" inputmode="numeric" pattern="[0-9]*" style="min-width:140px">
+      <label class="field">الإيميل
+        <input type="email" id="setUser" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" style="min-width:180px">
       </label>
       <label class="field">كلمة السر
         <input type="text" id="setPass" inputmode="numeric" pattern="[0-9]*" style="min-width:140px">
@@ -213,7 +213,7 @@ const SESSION_KEY = 'nahda-auth';
 
 function defaultState(){
   return {
-    auth: { user: '12345', pass: '1234' },
+    auth: { user: 'nahda@gmail.com', pass: '1234' },
     taxRate: 15,
     supplier: 'شمروز',
     months: {},
@@ -229,9 +229,10 @@ if(!state){
   try { old = JSON.parse(localStorage.getItem(OLD_KEY)); } catch(e){ old = null; }
   state = old ? Object.assign(defaultState(), old) : defaultState();
 }
-if(!state.auth) state.auth = { user:'12345', pass:'1234' };
-if(state.auth.user === 'nahda') state.auth.user = 'نهضة';
-if(state.auth.user === 'نهضة') state.auth.user = '12345';
+if(!state.auth) state.auth = { user:'nahda@gmail.com', pass:'1234' };
+if(state.auth.user === 'nahda') state.auth.user = 'nahda@gmail.com';
+if(state.auth.user === 'نهضة') state.auth.user = 'nahda@gmail.com';
+if(state.auth.user === '12345') state.auth.user = 'nahda@gmail.com';
 if(state.auth.pass === 'nahda123') state.auth.pass = '1234';
 if(!state.sections) state.sections = [];
 if(!state.sectionItems) state.sectionItems = {};

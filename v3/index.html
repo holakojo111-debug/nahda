@@ -3,68 +3,113 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مطعم النهضة — نظام الفواتير الشهرية</title>
+<title>مطعم النهضة — فواتير شمروز</title>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <style>
   :root{
     --green:#0e7a4f; --green-dark:#0a5c3c; --bg:#f4f6f5; --card:#ffffff;
-    --line:#e2e7e5; --text:#1d2a25; --muted:#6b7a74; --danger:#c0392b;
+    --line:#e2e7e5; --text:#1d2a25; --muted:#6b7a74; --danger:#c0392b; --warn:#b7791f;
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
-  header{background:linear-gradient(135deg,var(--green),var(--green-dark));color:#fff;padding:18px 16px;text-align:center}
-  header h1{margin:0;font-size:1.25rem}
-  header p{margin:4px 0 0;opacity:.85;font-size:.85rem}
-  main{max-width:820px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+  header.topbar{background:linear-gradient(135deg,var(--green),var(--green-dark));color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  header.topbar h1{margin:0;font-size:1.15rem}
+  header.topbar p{margin:2px 0 0;opacity:.85;font-size:.8rem}
+  main{max-width:860px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
   .card h2{margin:0 0 12px;font-size:1.05rem;color:var(--green-dark)}
-  .btn{display:inline-block;border:none;border-radius:8px;padding:10px 18px;font-size:.95rem;cursor:pointer;background:var(--green);color:#fff;font-family:inherit}
+  .btn{display:inline-block;border:none;border-radius:8px;padding:10px 16px;font-size:.92rem;cursor:pointer;background:var(--green);color:#fff;font-family:inherit}
   .btn:hover{background:var(--green-dark)}
   .btn.secondary{background:#eef3f1;color:var(--text);border:1px solid var(--line)}
-  .btn.danger{background:var(--danger)}
+  .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);padding:6px 12px;font-size:.8rem}
+  .btn.small{padding:6px 12px;font-size:.82rem}
   .btn.full{width:100%}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  label.field{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted)}
-  input,select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:.95rem;font-family:inherit;background:#fff}
-  #photoInput{display:none}
-  #previewWrap{display:none;margin-top:12px;text-align:center}
-  #preview{max-width:100%;max-height:260px;border-radius:8px;border:1px solid var(--line)}
-  #ocrStatus{margin-top:10px;color:var(--muted);font-size:.9rem;min-height:1.2em}
+  label.field{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--muted)}
+  input,select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:.95rem;font-family:inherit;background:#fff;color:var(--text)}
+  .hidden{display:none}
+  .muted{color:var(--muted);font-size:.85rem}
+  .badge{background:#eef5f1;color:var(--green-dark);border-radius:20px;padding:2px 10px;font-size:.75rem}
+  .badge.new{background:#fdf3e0;color:var(--warn);font-weight:700}
+  .warnbox{background:#fdf6e7;border:1px solid #eedc9a;color:var(--warn);border-radius:8px;padding:10px 12px;font-size:.88rem;margin-bottom:10px}
   table{width:100%;border-collapse:collapse;font-size:.92rem}
   th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
   th{background:#eef5f1;color:var(--green-dark);font-weight:700}
   td.name,th.name{text-align:right}
-  td input{width:100%;min-width:80px}
   .num{font-variant-numeric:tabular-nums;white-space:nowrap}
   tfoot td{font-weight:800;background:#eef5f1;color:var(--green-dark);border-top:2px solid var(--green)}
   .del{background:none;border:none;color:var(--danger);font-size:1.05rem;cursor:pointer;padding:2px 6px}
-  .hidden{display:none}
-  .history li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:.85rem}
+  td input.cell{border:1px dashed transparent;background:transparent;width:100%;min-width:90px;padding:4px 6px}
+  td input.cell:hover,td input.cell:focus{border-color:var(--line);background:#fff}
   .history ul{list-style:none;margin:0;padding:0}
-  .muted{color:var(--muted);font-size:.85rem}
-  .badge{background:#eef5f1;color:var(--green-dark);border-radius:20px;padding:2px 10px;font-size:.75rem}
+  .history li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:.85rem}
+  .section-card{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px;background:#fbfdfc}
+  .section-card .sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .section-card h3{margin:0;font-size:.98rem;color:var(--green-dark)}
+  .chk-list{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px;background:#fff;border:1px dashed var(--line);border-radius:8px;margin-top:8px}
+  .chk-list label{display:flex;align-items:center;gap:5px;font-size:.88rem;cursor:pointer}
+  #loginOverlay{position:fixed;inset:0;background:linear-gradient(160deg,#0a5c3c,#0e7a4f);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .login-card{background:#fff;border-radius:14px;padding:28px 22px;width:100%;max-width:360px;text-align:center;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+  .login-card h1{margin:0;font-size:1.3rem;color:var(--green-dark)}
+  .login-card p{margin:0 0 8px;color:var(--muted);font-size:.9rem}
+  #loginErr{color:var(--danger);font-size:.85rem;min-height:1.2em}
+  #printArea{display:none}
+  @media print{
+    body *{visibility:hidden}
+    #printArea,#printArea *{visibility:visible}
+    #printArea{display:block;position:absolute;top:0;right:0;width:100%;font-size:13px}
+    #printArea table{width:100%;border-collapse:collapse}
+    #printArea th,#printArea td{border:1px solid #444;padding:6px;text-align:center}
+    #printArea th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #printArea .print-head{text-align:center;margin-bottom:10px;border-bottom:2px solid #0e7a4f;padding-bottom:8px}
+    #printArea .print-head h1{margin:0;font-size:20px;color:#0e7a4f}
+    #printArea .print-head h2{margin:4px 0 0;font-size:15px}
+    #printArea .print-foot{margin-top:10px;font-size:11px;color:#555;text-align:left}
+  }
+  @page{size:A4;margin:12mm}
 </style>
 </head>
 <body>
-<header>
-  <h1>🍽️ مطعم النهضة — نظام الفواتير</h1>
-  <p>صوّر الفاتورة، ويُضاف الأصناف والأسعار تلقائيًا إلى الجدول الشهري</p>
+
+<div id="loginOverlay">
+  <div class="login-card">
+    <h1>🍽️ مطعم النهضة</h1>
+    <p>فواتير شمروز — الدخول للمسؤولين فقط</p>
+    <input id="loginUser" placeholder="اسم المستخدم" autocomplete="username">
+    <input id="loginPass" type="password" placeholder="كلمة السر" autocomplete="current-password">
+    <button id="loginBtn" class="btn full">دخول</button>
+    <div id="loginErr"></div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+<header class="topbar">
+  <div>
+    <h1>🍽️ مطعم النهضة</h1>
+    <p>فواتير شمروز — نظام التجميع الشهري</p>
+  </div>
+  <button class="btn ghost" id="logoutBtn">خروج ⏻</button>
 </header>
 <main>
 
   <section class="card">
     <h2>📷 فاتورة جديدة</h2>
     <div class="row">
-      <button class="btn full" id="photoBtn">تصوير أو اختيار الفاتورة</button>
+      <button class="btn" id="photoBtn">📷 تصوير الفاتورة</button>
+      <button class="btn secondary" id="galleryBtn">🖼️ صورة محفوظة من الجوال</button>
       <input type="file" id="photoInput" accept="image/*" capture="environment">
+      <input type="file" id="galleryInput" accept="image/*">
     </div>
-    <div id="previewWrap"><img id="preview" alt="صورة الفاتورة"></div>
-    <div id="ocrStatus"></div>
+    <div id="previewWrap" style="display:none;margin-top:12px;text-align:center">
+      <img id="preview" alt="صورة الفاتورة" style="max-width:100%;max-height:260px;border-radius:8px;border:1px solid var(--line)">
+    </div>
+    <div id="ocrStatus" style="margin-top:10px;color:var(--muted);font-size:.9rem;min-height:1.2em"></div>
   </section>
 
   <section class="card hidden" id="reviewCard">
-    <h2>✅ مراجعة الأصناف المستخرجة</h2>
-    <p class="muted">عدّل الاسم أو السعر إذا لزم، ثم أضف الفاتورة. الاسم نفسه يتجمع مع السعر السابق.</p>
+    <h2>👀 معاينة الفاتورة قبل التثبيت</h2>
+    <div class="warnbox hidden" id="newItemsWarn">⚠️ في أصناف هنا <b>أول مرة</b> تشوفها بالجدول — راجعها زين قبل الإضافة، وتقدر تعدل الاسم أو السعر.</div>
+    <p class="muted">تأكد أن القراءة صح: الاسم والمبلغ فقط. ثم أضفها للجدول الكلي.</p>
     <div class="row" style="margin-bottom:10px">
       <label class="field">اسم المورد / الفاتورة
         <input type="text" id="supplierInput" style="min-width:180px">
@@ -72,32 +117,33 @@
     </div>
     <div style="overflow-x:auto">
       <table id="reviewTable">
-        <thead><tr><th class="name">الصنف</th><th>السعر</th><th></th></tr></thead>
+        <thead><tr><th class="name">الصنف</th><th>المبلغ</th><th></th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
     <div class="row" style="margin-top:12px">
       <button class="btn secondary" id="addRowBtn">+ صنف آخر</button>
-      <button class="btn full" id="confirmBtn">إضافة إلى الجدول الشهري</button>
+      <button class="btn full" id="confirmBtn">✔ تأكيد وإضافة الجدول الكلي</button>
     </div>
   </section>
 
   <section class="card">
-    <h2>📊 الجدول الشهري</h2>
+    <h2>📊 الجدول الكلي — فواتير شمروز</h2>
     <div class="row" style="margin-bottom:12px">
       <label class="field">الشهر
         <select id="monthSelect"></select>
       </label>
-      <label class="field">نسبة الضريبة %
-        <input type="number" id="taxRate" min="0" max="100" step="0.5" style="width:90px">
+      <label class="field">الضريبة %
+        <input type="number" id="taxRate" min="0" max="100" step="0.5" style="width:80px">
       </label>
       <span class="badge" id="invCount"></span>
-      <button class="btn secondary" id="exportBtn" style="margin-inline-start:auto">تصدير CSV</button>
+      <button class="btn secondary small" id="printTotalBtn">🖨️ طباعة A4 / PDF</button>
+      <button class="btn secondary small" id="exportBtn">تصدير CSV</button>
     </div>
     <div style="overflow-x:auto">
       <table id="mainTable">
         <thead>
-          <tr><th class="name">الصنف</th><th>السعر</th><th>الضريبة</th><th>الإجمالي مع الضريبة</th><th></th></tr>
+          <tr><th class="name">الصنف</th><th>المبلغ التراكمي</th><th>الضريبة</th><th>الإجمالي مع الضريبة</th><th></th></tr>
         </thead>
         <tbody></tbody>
         <tfoot>
@@ -106,13 +152,24 @@
       </table>
     </div>
     <p class="muted hidden" id="emptyMsg" style="text-align:center">لا توجد أصناف في هذا الشهر بعد.</p>
+    <p class="muted">اضغط على الاسم أو المبلغ داخل الجدول لتعديله مباشرة.</p>
+  </section>
+
+  <section class="card">
+    <h2>👥 الأقسام</h2>
+    <p class="muted">كل قسم يُغذّى أوتوماتيك من الجدول الكلي حسب الأصناف المحددة له — والجدول الكلي يبقى كما هو. أصناف «المشتركة» بين كل الأقسام تخصص لقسم المشتركة، ومعادلتها الخاصة تجي بالمرحلة الثانية.</p>
+    <div class="row" style="margin-bottom:12px">
+      <input type="text" id="newSectionName" placeholder="اسم القسم الجديد (مثلا: جعفر)" style="flex:1;min-width:160px">
+      <button class="btn" id="addSectionBtn">+ إضافة قسم</button>
+    </div>
+    <div id="sectionsList"></div>
   </section>
 
   <section class="card">
     <h2>✍️ إضافة صنف يدويًا</h2>
     <div class="row">
       <input type="text" id="mName" placeholder="اسم الصنف" style="flex:1;min-width:140px">
-      <input type="number" id="mPrice" placeholder="السعر" min="0" step="0.01" style="width:110px">
+      <input type="number" id="mPrice" placeholder="المبلغ" min="0" step="0.01" style="width:110px">
       <button class="btn" id="mAdd">إضافة</button>
     </div>
   </section>
@@ -122,21 +179,62 @@
     <div class="history"><ul id="historyList"></ul></div>
   </section>
 
+  <section class="card">
+    <h2>⚙️ اسم المستخدم وكلمة السر</h2>
+    <div class="row">
+      <label class="field">اسم المستخدم
+        <input type="text" id="setUser" style="min-width:140px">
+      </label>
+      <label class="field">كلمة السر
+        <input type="text" id="setPass" style="min-width:140px">
+      </label>
+      <button class="btn" id="saveAuth">حفظ</button>
+    </div>
+    <p class="muted">غيّرها من هنا أي وقت. القفل يمنع العوادي من فتح التطبيق، بس مو حماية عسكرية.</p>
+  </section>
+
 </main>
+</div>
+<div id="printArea"></div>
+
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
-const LS_KEY = 'nahda-invoices-v1';
+const LS_KEY = 'nahda-invoices-v2';
+const OLD_KEY = 'nahda-invoices-v1';
+const SESSION_KEY = 'nahda-auth';
 
-function defaultState(){ return { taxRate: 15, supplier: 'شمروز', months: {} }; }
+function defaultState(){
+  return {
+    auth: { user: 'nahda', pass: 'nahda123' },
+    taxRate: 15,
+    supplier: 'شمروز',
+    months: {},
+    sections: [],
+    sectionItems: {},
+    knownItems: []
+  };
+}
 let state;
-try { state = JSON.parse(localStorage.getItem(LS_KEY)) || defaultState(); } catch(e){ state = defaultState(); }
+try { state = JSON.parse(localStorage.getItem(LS_KEY)) || null; } catch(e){ state = null; }
+if(!state){
+  let old = null;
+  try { old = JSON.parse(localStorage.getItem(OLD_KEY)); } catch(e){ old = null; }
+  state = old ? Object.assign(defaultState(), old) : defaultState();
+}
+if(!state.auth) state.auth = { user:'nahda', pass:'nahda123' };
+if(!state.sections) state.sections = [];
+if(!state.sectionItems) state.sectionItems = {};
+if(!state.knownItems) state.knownItems = [];
+
 let currentMonth = new Date().toISOString().slice(0,7);
 let pendingRows = [];
 
 function save(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
 function getMonth(m){
   if(!state.months[m]) state.months[m] = { items: [], invoices: [] };
+  if(!state.months[m].items) state.months[m].items = [];
+  if(!state.months[m].invoices) state.months[m].invoices = [];
   return state.months[m];
 }
 function normName(n){
@@ -147,25 +245,55 @@ function normName(n){
     .toLowerCase();
 }
 function fmt(n){ return (+n).toFixed(2); }
-
-function addRows(month, rows, supplier){
-  if(!rows.length) return;
-  const m = getMonth(month);
-  for(const r of rows){
-    const price = Math.max(0, +r.price || 0);
-    if(!String(r.name).trim()) continue;
-    const existing = m.items.find(it => normName(it.name) === normName(r.name));
-    if(existing){
-      existing.price = +(existing.price + price).toFixed(2);
-    } else {
-      m.items.unshift({ id: Date.now() + Math.random(), name: String(r.name).trim(), price: +price.toFixed(2) });
-    }
-  }
-  m.invoices.unshift({ id: Date.now(), date: new Date().toISOString(), supplier: supplier || state.supplier, rows });
-  save(); render();
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function isKnown(name){
+  const n = normName(name);
+  return state.knownItems.some(k => normName(k) === n) ||
+         Object.values(state.months).some(mo => mo.items.some(it => normName(it.name) === n));
+}
+function rememberItem(name){
+  const n = normName(name);
+  if(n && !isKnown(name)) state.knownItems.push(String(name).trim());
 }
 
-/* ---------- OCR ---------- */
+/* ================= الدخول ================= */
+const isAuthed = () => sessionStorage.getItem(SESSION_KEY) === '1';
+function applyAuth(){
+  $('#loginOverlay').classList.toggle('hidden', isAuthed());
+  $('#app').classList.toggle('hidden', !isAuthed());
+  if(isAuthed()) render();
+}
+function tryLogin(){
+  const u = $('#loginUser').value.trim();
+  const p = $('#loginPass').value;
+  if(u === state.auth.user && p === state.auth.pass){
+    sessionStorage.setItem(SESSION_KEY,'1');
+    $('#loginErr').textContent = '';
+    $('#loginUser').value = ''; $('#loginPass').value = '';
+    applyAuth();
+  } else {
+    $('#loginErr').textContent = 'اسم المستخدم أو كلمة السر غلط، حاول مرة ثانية.';
+  }
+}
+$('#loginBtn').addEventListener('click', tryLogin);
+$('#loginPass').addEventListener('keydown', e => { if(e.key === 'Enter') tryLogin(); });
+$('#loginUser').addEventListener('keydown', e => { if(e.key === 'Enter') $('#loginPass').focus(); });
+$('#logoutBtn').addEventListener('click', () => {
+  sessionStorage.removeItem(SESSION_KEY);
+  applyAuth();
+});
+$('#saveAuth').addEventListener('click', () => {
+  const u = $('#setUser').value.trim();
+  const p = $('#setPass').value.trim();
+  if(!u || !p){ alert('اكتب اسم مستخدم وكلمة سر غير فاضيين.'); return; }
+  state.auth = { user: u, pass: p };
+  save();
+  alert('✅ تم حفظ بيانات الدخول الجديدة.');
+});
+
+/* ================= OCR ================= */
 const SKIP_RE = /(مجموع|إجمالي|اجمالي|الاجمالي|الإجمالي|ضريبة|خصم|فاتورة|رقم|التاريخ|تاريخ|الصافي|شكرا|thank|total|sub\s*total|tax|vat|invoice|date|cash|change)/i;
 
 function parseReceipt(text){
@@ -189,7 +317,11 @@ function parseReceipt(text){
 }
 
 $('#photoBtn').addEventListener('click', () => $('#photoInput').click());
-$('#photoInput').addEventListener('change', async e => {
+$('#galleryBtn').addEventListener('click', () => $('#galleryInput').click());
+$('#photoInput').addEventListener('change', onInvoiceFile);
+$('#galleryInput').addEventListener('change', onInvoiceFile);
+
+async function onInvoiceFile(e){
   const file = e.target.files[0];
   if(!file) return;
   $('#preview').src = URL.createObjectURL(file);
@@ -205,29 +337,33 @@ $('#photoInput').addEventListener('change', async e => {
     await worker.terminate();
     pendingRows = parseReceipt(data.text);
     status.textContent = pendingRows.length
-      ? 'تم استخراج ' + pendingRows.length + ' صنفًا. راجعها ثم أضفها.'
+      ? 'تم استخراج ' + pendingRows.length + ' صنفًا. راجعها في المعاينة تحت.'
       : 'لم أستطع استخراج أصناف من الصورة. جرّب صورة أوضح أو أضف الأصناف يدويًا بالأسفل.';
     renderReview();
   }catch(err){
     status.textContent = 'حدث خطأ أثناء القراءة: ' + err.message;
   }
   e.target.value = '';
-});
+}
 
-/* ---------- Review ---------- */
+/* ================= المعاينة ================= */
 function renderReview(){
   $('#supplierInput').value = state.supplier;
   const tbody = $('#reviewTable tbody');
   tbody.innerHTML = '';
+  let hasNew = false;
   pendingRows.forEach((r, i) => {
+    const isNew = !isKnown(r.name);
+    if(isNew) hasNew = true;
     const tr = document.createElement('tr');
     tr.innerHTML =
-      '<td><input type="text" data-i="' + i + '" data-k="name" value=""></td>' +
+      '<td><input type="text" data-i="' + i + '" data-k="name" value="' + escapeHtml(r.name) + '">' +
+      (isNew ? ' <span class="badge new">جديد</span>' : '') + '</td>' +
       '<td><input type="number" data-i="' + i + '" data-k="price" min="0" step="0.01" value="' + r.price + '"></td>' +
       '<td><button class="del" data-del="' + i + '" title="حذف">✕</button></td>';
-    tr.querySelector('input[type=text]').value = r.name;
     tbody.appendChild(tr);
   });
+  $('#newItemsWarn').classList.toggle('hidden', !hasNew);
   tbody.querySelectorAll('input').forEach(inp => {
     inp.addEventListener('input', () => {
       pendingRows[+inp.dataset.i][inp.dataset.k] = inp.dataset.k === 'price' ? +inp.value : inp.value;
@@ -251,29 +387,52 @@ $('#confirmBtn').addEventListener('click', () => {
   if(!rows.length) return;
   state.supplier = $('#supplierInput').value.trim() || state.supplier;
   currentMonth = $('#monthSelect').value;
+  rows.forEach(r => rememberItem(r.name));
   addRows(currentMonth, rows, state.supplier);
   pendingRows = [];
   $('#reviewCard').classList.add('hidden');
   $('#previewWrap').style.display = 'none';
-  $('#ocrStatus').textContent = '✅ تمت إضافة الفاتورة إلى جدول ' + currentMonth;
+  $('#ocrStatus').textContent = '✅ تمت إضافة الفاتورة إلى الجدول الكلي والأقسام تلقائيًا.';
 });
 
-/* ---------- Manual add ---------- */
-$('#mAdd').addEventListener('click', () => {
-  const name = $('#mName').value.trim();
-  const price = +$('#mPrice').value;
-  if(!name || !(price > 0)) return;
-  addRows($('#monthSelect').value, [{ name, price }], state.supplier);
-  $('#mName').value = ''; $('#mPrice').value = '';
-});
+/* ================= الجدول الكلي ================= */
+function addRows(month, rows, supplier){
+  if(!rows.length) return;
+  const m = getMonth(month);
+  for(const r of rows){
+    const price = Math.max(0, +r.price || 0);
+    if(!String(r.name).trim()) continue;
+    const existing = m.items.find(it => normName(it.name) === normName(r.name));
+    if(existing){
+      existing.price = +(existing.price + price).toFixed(2);
+    } else {
+      m.items.unshift({ id: Date.now() + Math.random(), name: String(r.name).trim(), price: +price.toFixed(2) });
+    }
+  }
+  m.invoices.unshift({ id: Date.now(), date: new Date().toISOString(), supplier: supplier || state.supplier, rows });
+  save(); render();
+}
 
-/* ---------- Main render ---------- */
 function renderMonths(){
   const sel = $('#monthSelect');
   const months = Array.from(new Set([currentMonth, ...Object.keys(state.months)])).sort().reverse();
   sel.innerHTML = months.map(m => '<option value="' + m + '">' + m + '</option>').join('');
   sel.value = months.includes(currentMonth) ? currentMonth : months[0];
   currentMonth = sel.value;
+}
+
+function itemsTableHtml(items, rate){
+  let rows = '';
+  for(const it of items){
+    const tax = it.price * rate / 100;
+    rows += '<tr>' +
+      '<td class="name">' + escapeHtml(it.name) + '</td>' +
+      '<td class="num">' + fmt(it.price) + '</td>' +
+      '<td class="num">' + fmt(tax) + '</td>' +
+      '<td class="num"><b>' + fmt(it.price + tax) + '</b></td>' +
+      '</tr>';
+  }
+  return rows;
 }
 
 function render(){
@@ -289,13 +448,33 @@ function render(){
     sumP += it.price; sumT += tax;
     const tr = document.createElement('tr');
     tr.innerHTML =
-      '<td class="name">' + escapeHtml(it.name) + '</td>' +
-      '<td class="num">' + fmt(it.price) + '</td>' +
+      '<td><input class="cell" data-id="' + it.id + '" data-k="name" value="' + escapeHtml(it.name) + '"></td>' +
+      '<td><input class="cell num" type="number" min="0" step="0.01" data-id="' + it.id + '" data-k="price" value="' + it.price + '"></td>' +
       '<td class="num">' + fmt(tax) + '</td>' +
       '<td class="num"><b>' + fmt(it.price + tax) + '</b></td>' +
       '<td><button class="del" data-id="' + it.id + '" title="حذف">✕</button></td>';
     tbody.appendChild(tr);
   }
+  tbody.querySelectorAll('input.cell').forEach(inp => {
+    inp.addEventListener('change', () => {
+      const item = m.items.find(x => String(x.id) === inp.dataset.id);
+      if(!item) return;
+      if(inp.dataset.k === 'price'){
+        item.price = Math.max(0, +inp.value || 0);
+      } else {
+        const oldNorm = normName(item.name);
+        const newName = inp.value.trim();
+        if(newName && normName(newName) !== oldNorm){
+          for(const secId of Object.keys(state.sectionItems)){
+            state.sectionItems[secId] = state.sectionItems[secId].map(n => normName(n) === oldNorm ? normName(newName) : n);
+          }
+          item.name = newName;
+          rememberItem(newName);
+        }
+      }
+      save(); render();
+    });
+  });
   tbody.querySelectorAll('.del').forEach(b => {
     b.addEventListener('click', () => {
       m.items = m.items.filter(x => String(x.id) !== b.dataset.id);
@@ -318,23 +497,141 @@ function render(){
     li.title = new Date(inv.date).toLocaleString('ar');
     hist.appendChild(li);
   }
+  renderSections();
 }
 
-function escapeHtml(s){
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ================= الأقسام ================= */
+function allItemNames(){
+  const map = {};
+  for(const mo of Object.values(state.months)){
+    for(const it of mo.items) map[normName(it.name)] = it.name;
+  }
+  for(const k of state.knownItems) map[normName(k)] = map[normName(k)] || k;
+  return map;
 }
 
-$('#monthSelect').addEventListener('change', e => { currentMonth = e.target.value; render(); });
-$('#taxRate').addEventListener('input', e => {
-  state.taxRate = Math.max(0, +e.target.value || 0);
+function renderSections(){
+  const m = getMonth(currentMonth);
+  const rate = +state.taxRate || 0;
+  const wrap = $('#sectionsList');
+  wrap.innerHTML = '';
+  const secs = [{ id: 'shared', name: 'المشتركة' }, ...state.sections];
+  const names = allItemNames();
+  for(const sec of secs){
+    const assigned = (state.sectionItems[sec.id] || []).map(normName);
+    const secItems = m.items.filter(it => assigned.includes(normName(it.name)));
+    let sumP = 0, sumT = 0;
+    for(const it of secItems){ sumT += it.price * rate / 100; sumP += it.price; }
+    const card = document.createElement('div');
+    card.className = 'section-card';
+    card.innerHTML =
+      '<div class="sec-head">' +
+        '<h3>📁 ' + escapeHtml(sec.name) + ' <span class="badge">' + secItems.length + ' صنف</span></h3>' +
+        '<div class="row">' +
+          '<button class="btn secondary small" data-manage="' + sec.id + '">تحديد الأصناف</button>' +
+          '<button class="btn secondary small" data-print="' + sec.id + '" data-name="' + escapeHtml(sec.name) + '">🖨️ طباعة</button>' +
+          (sec.id === 'shared' ? '' : '<button class="del" data-delsec="' + sec.id + '" title="حذف القسم">✕</button>') +
+        '</div>' +
+      '</div>' +
+      '<div style="overflow-x:auto"><table>' +
+        '<thead><tr><th class="name">الصنف</th><th>المبلغ التراكمي</th><th>الضريبة</th><th>الإجمالي مع الضريبة</th></tr></thead>' +
+        '<tbody>' + itemsTableHtml(secItems, rate) + '</tbody>' +
+        '<tfoot><tr><td class="name">إجمالي القسم</td><td class="num">' + fmt(sumP) + '</td><td class="num">' + fmt(sumT) + '</td><td class="num">' + fmt(sumP + sumT) + '</td></tr></tfoot>' +
+      '</table></div>' +
+      '<p class="muted" style="text-align:center;margin:6px 0 0' + (secItems.length ? ';display:none' : '') + '">لا أصناف مخصصة لهذا القسم بعد.</p>' +
+      '<div class="chk-list hidden" data-list="' + sec.id + '"></div>';
+    wrap.appendChild(card);
+    const list = card.querySelector('[data-list="' + sec.id + '"]');
+    const keys = Object.keys(names);
+    if(!keys.length){
+      list.innerHTML = '<span class="muted">لا أصناف معروفة بعد — أضف فاتورة أولًا.</span>';
+    } else {
+      list.innerHTML = keys.map(n =>
+        '<label><input type="checkbox" data-sec="' + sec.id + '" data-norm="' + escapeHtml(n) + '"' +
+        (assigned.includes(n) ? ' checked' : '') + '> ' + escapeHtml(names[n]) + '</label>'
+      ).join('');
+      list.querySelectorAll('input[type=checkbox]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const cur = new Set((state.sectionItems[sec.id] || []).map(normName));
+          if(cb.checked) cur.add(cb.dataset.norm);
+          else cur.delete(cb.dataset.norm);
+          state.sectionItems[sec.id] = Array.from(cur);
+          save(); render();
+        });
+      });
+    }
+  }
+  wrap.querySelectorAll('[data-manage]').forEach(b => b.addEventListener('click', () => {
+    const list = wrap.querySelector('[data-list="' + b.dataset.manage + '"]');
+    list.classList.toggle('hidden');
+  }));
+  wrap.querySelectorAll('[data-print]').forEach(b => b.addEventListener('click', () => {
+    printSection(b.dataset.print, b.dataset.name);
+  }));
+  wrap.querySelectorAll('[data-delsec]').forEach(b => b.addEventListener('click', () => {
+    if(!confirm('حذف القسم نهائيًا؟ الأصناف تبقى في الجدول الكلي.')) return;
+    state.sections = state.sections.filter(s => s.id !== b.dataset.delsec);
+    delete state.sectionItems[b.dataset.delsec];
+    save(); render();
+  }));
+}
+
+$('#addSectionBtn').addEventListener('click', () => {
+  const name = $('#newSectionName').value.trim();
+  if(!name) return;
+  if(state.sections.some(s => s.name === name)){ alert('في قسم بنفس الاسم.'); return; }
+  state.sections.push({ id: 'sec-' + Date.now(), name });
+  $('#newSectionName').value = '';
   save(); render();
 });
 
-/* ---------- CSV export ---------- */
+/* ================= الطباعة A4 / PDF ================= */
+function buildPrint(title, items, rate){
+  let sumP = 0, sumT = 0;
+  const rows = items.map(it => {
+    const tax = it.price * rate / 100;
+    sumP += it.price; sumT += tax;
+    return '<tr><td>' + escapeHtml(it.name) + '</td><td>' + fmt(it.price) + '</td><td>' + fmt(tax) + '</td><td><b>' + fmt(it.price + tax) + '</b></td></tr>';
+  }).join('');
+  $('#printArea').innerHTML =
+    '<div class="print-head">' +
+      '<h1>🍽️ مطعم النهضة</h1>' +
+      '<h2>' + escapeHtml(title) + '</h2>' +
+      '<div>الفاتورة باسم: ' + escapeHtml(state.supplier) + ' · الشهر: ' + currentMonth + '</div>' +
+    '</div>' +
+    '<table><thead><tr><th>الصنف</th><th>المبلغ التراكمي</th><th>الضريبة (' + rate + '%)</th><th>الإجمالي مع الضريبة</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody>' +
+    '<tfoot><tr><td>الإجمالي</td><td>' + fmt(sumP) + '</td><td>' + fmt(sumT) + '</td><td><b>' + fmt(sumP + sumT) + '</b></td></tr></tfoot></table>' +
+    '<div class="print-foot">تاريخ الطباعة: ' + new Date().toLocaleString('ar') + '</div>';
+  window.print();
+}
+function printSection(secId, secName){
+  const m = getMonth(currentMonth);
+  const rate = +state.taxRate || 0;
+  const assigned = (state.sectionItems[secId] || []).map(normName);
+  const items = m.items.filter(it => assigned.includes(normName(it.name)));
+  buildPrint('قسم ' + secName, items, rate);
+}
+$('#printTotalBtn').addEventListener('click', () => {
+  const m = getMonth(currentMonth);
+  buildPrint('الجدول الكلي — فواتير ' + state.supplier, m.items, +state.taxRate || 0);
+});
+
+/* ================= إضافة يدوية ================= */
+$('#mAdd').addEventListener('click', () => {
+  const name = $('#mName').value.trim();
+  const price = +$('#mPrice').value;
+  if(!name || !(price > 0)) return;
+  rememberItem(name);
+  addRows($('#monthSelect').value, [{ name, price }], state.supplier);
+  $('#mName').value = ''; $('#mPrice').value = '';
+});
+
+/* ================= CSV ================= */
 $('#exportBtn').addEventListener('click', () => {
   const m = getMonth(currentMonth);
   const rate = +state.taxRate || 0;
-  const lines = [['الصنف','السعر','الضريبة','الإجمالي مع الضريبة'].join(',')];
+  const lines = [['الصنف','المبلغ التراكمي','الضريبة','الإجمالي مع الضريبة'].join(',')];
   let sumP = 0, sumT = 0;
   for(const it of m.items){
     const tax = it.price * rate / 100;
@@ -350,8 +647,17 @@ $('#exportBtn').addEventListener('click', () => {
   URL.revokeObjectURL(a.href);
 });
 
+/* ================= تشغيل ================= */
+$('#monthSelect').addEventListener('change', e => { currentMonth = e.target.value; render(); });
+$('#taxRate').addEventListener('input', e => {
+  state.taxRate = Math.max(0, +e.target.value || 0);
+  save(); render();
+});
+
+$('#setUser').value = state.auth.user;
+$('#setPass').value = state.auth.pass;
 save();
-render();
+applyAuth();
 </script>
 </body>
 </html>

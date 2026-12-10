@@ -75,8 +75,8 @@
   <div class="login-card">
     <h1>🍽️ مطعم النهضة</h1>
     <p>فواتير شمروز — الدخول للمسؤولين فقط</p>
-    <input id="loginUser" placeholder="اسم المستخدم" autocomplete="username">
-    <input id="loginPass" type="password" placeholder="كلمة السر" autocomplete="current-password">
+    <input id="loginUser" placeholder="اسم المستخدم" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <input id="loginPass" type="password" placeholder="كلمة السر" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
     <button id="loginBtn" class="btn full">دخول</button>
     <div id="loginErr"></div>
   </div>
@@ -206,7 +206,7 @@ const SESSION_KEY = 'nahda-auth';
 
 function defaultState(){
   return {
-    auth: { user: 'nahda', pass: 'nahda123' },
+    auth: { user: 'نهضة', pass: '1234' },
     taxRate: 15,
     supplier: 'شمروز',
     months: {},
@@ -222,7 +222,9 @@ if(!state){
   try { old = JSON.parse(localStorage.getItem(OLD_KEY)); } catch(e){ old = null; }
   state = old ? Object.assign(defaultState(), old) : defaultState();
 }
-if(!state.auth) state.auth = { user:'nahda', pass:'nahda123' };
+if(!state.auth) state.auth = { user:'نهضة', pass:'1234' };
+if(state.auth.user === 'nahda') state.auth.user = 'نهضة';
+if(state.auth.pass === 'nahda123') state.auth.pass = '1234';
 if(!state.sections) state.sections = [];
 if(!state.sectionItems) state.sectionItems = {};
 if(!state.knownItems) state.knownItems = [];
@@ -266,9 +268,9 @@ function applyAuth(){
   if(isAuthed()) render();
 }
 function tryLogin(){
-  const u = $('#loginUser').value.trim();
-  const p = $('#loginPass').value;
-  if(u === state.auth.user && p === state.auth.pass){
+  const u = $('#loginUser').value.trim().toLowerCase();
+  const p = $('#loginPass').value.trim();
+  if(u === String(state.auth.user).trim().toLowerCase() && p === String(state.auth.pass).trim()){
     sessionStorage.setItem(SESSION_KEY,'1');
     $('#loginErr').textContent = '';
     $('#loginUser').value = ''; $('#loginPass').value = '';
